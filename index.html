@@ -1,0 +1,1208 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KV-31 // ARQUIVO</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Special+Elite&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        :root {
+            --amber: #c9a227;
+            --amber-dim: #8b7355;
+            --amber-dark: #3d3220;
+            --black: #0a0a08;
+            --black-light: #141410;
+            --white: #b8b0a0;
+            --gray: #5a5548;
+            --red: #6b1a1a;
+            --mustard: #d4a017;
+            --stain: #2a2520;
+        }
+        
+        body {
+            font-family: 'Courier Prime', monospace;
+            background: var(--black);
+            color: var(--amber);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+        
+        /* EFEITO VHS/SCANLINE */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(
+                to bottom,
+                rgba(255,255,255,0),
+                rgba(255,255,255,0) 50%,
+                rgba(0,0,0,0.25) 50%,
+                rgba(0,0,0,0.25)
+            );
+            background-size: 100% 4px;
+            pointer-events: none;
+            z-index: 9999;
+            animation: scanline 8s linear infinite;
+        }
+        
+        body::after {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle, transparent 50%, rgba(10,10,8,0.9) 100%);
+            pointer-events: none;
+            z-index: 9998;
+        }
+        
+        @keyframes scanline {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(10px); }
+        }
+        
+        /* NOISE/GRAIN */
+        .noise {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 9997;
+            opacity: 0.08;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+            animation: noise 0.5s steps(10) infinite;
+        }
+        
+        @keyframes noise {
+            0%, 100% { transform: translate(0, 0); }
+            10% { transform: translate(-5%, -5%); }
+            20% { transform: translate(5%, 5%); }
+            30% { transform: translate(-5%, 5%); }
+            40% { transform: translate(5%, -5%); }
+            50% { transform: translate(-5%, 0%); }
+            60% { transform: translate(5%, 0%); }
+            70% { transform: translate(0%, 5%); }
+            80% { transform: translate(0%, -5%); }
+            90% { transform: translate(5%, 5%); }
+        }
+        
+        /* FLICKER GLOBAL */
+        .flicker {
+            animation: flicker 0.15s infinite;
+        }
+        
+        @keyframes flicker {
+            0% { opacity: 0.97; }
+            50% { opacity: 1; }
+            100% { opacity: 0.98; }
+        }
+        
+        /* TELA INICIAL */
+        .boot-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--black);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 10000;
+            transition: opacity 1s ease, visibility 1s;
+        }
+        
+        .boot-screen.hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+        
+        .boot-text {
+            font-size: 1.2rem;
+            color: var(--amber);
+            margin: 5px 0;
+            opacity: 0;
+            animation: typeIn 0.1s forwards;
+        }
+        
+        @keyframes typeIn {
+            to { opacity: 1; }
+        }
+        
+        .glitch {
+            position: relative;
+            font-size: 4rem;
+            font-weight: bold;
+            letter-spacing: 0.2em;
+            animation: glitch 3s infinite;
+            color: var(--mustard);
+        }
+        
+        @keyframes glitch {
+            0%, 100% { text-shadow: 2px 0 var(--red), -2px 0 #4a4a3a; }
+            25% { text-shadow: -2px 0 var(--red), 2px 0 #4a4a3a; }
+            50% { text-shadow: 2px 0 var(--red), -2px 0 #4a4a3a; }
+            75% { text-shadow: -2px 0 var(--red), 2px 0 #4a4a3a; }
+        }
+        
+        .boot-button {
+            margin-top: 30px;
+            cursor: pointer;
+            border: 1px solid var(--amber);
+            padding: 10px 30px;
+            background: transparent;
+            color: var(--amber);
+            font-family: 'Courier Prime', monospace;
+            font-size: 1rem;
+            transition: all 0.3s;
+            opacity: 0;
+            animation: typeIn 0.1s forwards;
+            animation-delay: 3s;
+        }
+        
+        .boot-button:hover {
+            background: var(--amber);
+            color: var(--black);
+        }
+        
+        /* MENU PRINCIPAL */
+        .main-menu {
+            display: none;
+            min-height: 100vh;
+            padding: 60px;
+            position: relative;
+            background: var(--black-light);
+        }
+        
+        .main-menu.active {
+            display: block;
+            animation: turnOn 0.3s ease;
+        }
+        
+        @keyframes turnOn {
+            0% { filter: brightness(0); }
+            50% { filter: brightness(2) saturate(0); }
+            100% { filter: brightness(1) saturate(1); }
+        }
+        
+        .header {
+            border-bottom: 2px solid var(--amber-dim);
+            padding-bottom: 20px;
+            margin-bottom: 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+        }
+        
+        .header-title {
+            font-size: 3rem;
+            letter-spacing: -0.05em;
+            color: var(--mustard);
+            text-transform: uppercase;
+            text-shadow: 0 0 10px rgba(201, 162, 39, 0.3);
+        }
+        
+        .header-meta {
+            font-size: 0.8rem;
+            color: var(--amber-dim);
+            text-align: right;
+        }
+        
+        .cassette-menu {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 30px;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        
+        .cassette {
+            background: linear-gradient(135deg, #1a1814 0%, #0f0e0c 100%);
+            border: 2px solid var(--amber-dim);
+            padding: 30px;
+            cursor: pointer;
+            position: relative;
+            transition: all 0.3s ease;
+            overflow: hidden;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.5);
+        }
+        
+        .cassette::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(201,162,39,0.08), transparent);
+            transition: left 0.5s;
+        }
+        
+        .cassette:hover::before {
+            left: 100%;
+        }
+        
+        .cassette:hover {
+            border-color: var(--amber);
+            transform: translateX(5px);
+            box-shadow: 5px 5px 0 rgba(201,162,39,0.15), inset 0 0 20px rgba(0,0,0,0.5);
+        }
+        
+        .cassette-label {
+            font-family: 'Special Elite', cursive;
+            background: var(--stain);
+            color: var(--amber);
+            padding: 10px 15px;
+            margin-bottom: 15px;
+            display: inline-block;
+            transform: rotate(-1deg);
+            border: 1px solid var(--amber-dark);
+        }
+        
+        .cassette-title {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+            color: var(--mustard);
+        }
+        
+        .cassette-desc {
+            font-size: 0.9rem;
+            color: var(--amber-dim);
+            line-height: 1.5;
+        }
+        
+        .cassette-number {
+            position: absolute;
+            bottom: 15px;
+            right: 20px;
+            font-size: 2rem;
+            opacity: 0.15;
+            color: var(--amber);
+        }
+        
+        /* CONTEÚDO */
+        .content-section {
+            display: none;
+            min-height: 100vh;
+            padding: 40px 60px;
+            max-width: 1200px;
+            margin: 0 auto;
+            position: relative;
+        }
+        
+        .content-section.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+            padding: 15px 20px;
+            background: rgba(201,162,39,0.05);
+            border: 1px solid var(--amber-dark);
+        }
+        
+        .back-button {
+            background: transparent;
+            border: 1px solid var(--amber-dim);
+            color: var(--amber);
+            padding: 8px 20px;
+            cursor: pointer;
+            font-family: 'Courier Prime', monospace;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+        }
+        
+        .back-button:hover {
+            background: var(--amber);
+            color: var(--black);
+        }
+        
+        .section-indicator {
+            font-size: 0.8rem;
+            color: var(--amber-dim);
+            letter-spacing: 0.2em;
+        }
+        
+        .document-header {
+            text-align: center;
+            margin-bottom: 50px;
+            padding: 30px;
+            border: 3px double var(--amber-dim);
+            position: relative;
+            background: rgba(10,10,8,0.5);
+        }
+        
+        .document-header::before,
+        .document-header::after {
+            content: '◆';
+            position: absolute;
+            color: var(--amber-dim);
+        }
+        
+        .document-header::before {
+            top: 10px;
+            left: 10px;
+        }
+        
+        .document-header::after {
+            bottom: 10px;
+            right: 10px;
+        }
+        
+        .doc-title {
+            font-family: 'Special Elite', cursive;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--mustard);
+        }
+        
+        .doc-classification {
+            font-size: 0.9rem;
+            color: var(--red);
+            border: 1px solid var(--red);
+            padding: 5px 15px;
+            display: inline-block;
+            margin-top: 10px;
+        }
+        
+        .document-body {
+            column-count: 2;
+            column-gap: 60px;
+            line-height: 1.9;
+            font-size: 1rem;
+            text-align: justify;
+            color: var(--white);
+        }
+        
+        .document-body p {
+            margin-bottom: 1.5em;
+            text-indent: 2em;
+        }
+        
+        .document-body p:first-of-type {
+            text-indent: 0;
+        }
+        
+        .document-body p:first-of-type::first-letter {
+            font-size: 3rem;
+            float: left;
+            line-height: 0.8;
+            margin-right: 10px;
+            margin-top: 5px;
+            color: var(--mustard);
+            font-family: 'Special Elite', cursive;
+        }
+        
+        /* GALERIA ESTILO VHS */
+        .vhs-gallery {
+            margin-top: 50px;
+            padding-top: 30px;
+            border-top: 1px solid var(--amber-dark);
+        }
+        
+        .vhs-label {
+            font-size: 0.8rem;
+            color: var(--amber-dim);
+            margin-bottom: 20px;
+            letter-spacing: 0.2em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .vhs-label::before {
+            content: '▶';
+            color: var(--red);
+            animation: blink 1s infinite;
+        }
+        
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0; }
+        }
+        
+        .vhs-grid {
+            display: grid;
+            gap: 15px;
+        }
+        
+        .vhs-grid.complexo {
+            grid-template-columns: repeat(3, 1fr);
+        }
+        
+        .vhs-grid.kv31 {
+            grid-template-columns: repeat(2, 1fr);
+            max-width: 700px;
+            margin: 0 auto;
+        }
+        
+        .vhs-grid.bacteria {
+            grid-template-columns: repeat(3, 1fr);
+        }
+        
+        .vhs-grid.safezone {
+            grid-template-columns: repeat(3, 1fr);
+            max-width: 600px;
+        }
+        
+        .vhs-item {
+            position: relative;
+            aspect-ratio: 4/3;
+            background: var(--black-light);
+            border: 2px solid var(--amber-dark);
+            overflow: hidden;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .vhs-item:hover {
+            border-color: var(--amber);
+            transform: scale(1.02);
+        }
+        
+        .vhs-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            filter: sepia(40%) contrast(1.1) brightness(0.85) saturate(0.8);
+            transition: all 0.3s;
+        }
+        
+        .vhs-item:hover img {
+            filter: sepia(20%) contrast(1.2) brightness(0.95) saturate(0.9);
+        }
+        
+        .vhs-overlay {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            font-size: 0.7rem;
+            color: var(--white);
+            background: rgba(10,10,8,0.8);
+            padding: 2px 8px;
+            font-family: 'Special Elite', cursive;
+            border: 1px solid var(--amber-dark);
+        }
+        
+        /* LIGHTBOX */
+        .lightbox {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(5,5,4,0.95);
+            z-index: 20000;
+            justify-content: center;
+            align-items: center;
+            padding: 40px;
+        }
+        
+        .lightbox.active {
+            display: flex;
+        }
+        
+        .lightbox img {
+            max-width: 90%;
+            max-height: 90vh;
+            object-fit: contain;
+            border: 3px solid var(--amber-dark);
+            filter: sepia(30%) contrast(1.1);
+        }
+        
+        .lightbox-close {
+            position: absolute;
+            top: 30px;
+            right: 30px;
+            background: none;
+            border: 2px solid var(--amber);
+            color: var(--amber);
+            width: 50px;
+            height: 50px;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .lightbox-close:hover {
+            background: var(--amber);
+            color: var(--black);
+        }
+        
+        /* AUDIO PLAYER STYLIZED */
+        .audio-panel {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: linear-gradient(135deg, #1a1814, #0f0e0c);
+            border: 2px solid var(--amber-dark);
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            z-index: 100;
+            box-shadow: 0 0 20px rgba(201,162,39,0.1);
+        }
+        
+        .tape-reel {
+            width: 30px;
+            height: 30px;
+            border: 2px solid var(--amber);
+            border-radius: 50%;
+            position: relative;
+            animation: spin 2s linear infinite paused;
+        }
+        
+        .tape-reel.playing {
+            animation-play-state: running;
+        }
+        
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        
+        .tape-reel::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 10px;
+            height: 10px;
+            background: var(--amber);
+            border-radius: 50%;
+        }
+        
+        .audio-controls {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        
+        .audio-btn {
+            background: none;
+            border: 1px solid var(--amber-dim);
+            color: var(--amber);
+            padding: 5px 15px;
+            cursor: pointer;
+            font-family: 'Courier Prime', monospace;
+            font-size: 0.8rem;
+            transition: all 0.3s;
+        }
+        
+        .audio-btn:hover {
+            background: var(--amber);
+            color: var(--black);
+        }
+        
+        .track-info {
+            font-size: 0.75rem;
+            color: var(--amber-dim);
+        }
+        
+        /* EFEITO DE FAIXA DE TEMPO */
+        .timecode {
+            position: fixed;
+            bottom: 30px;
+            left: 30px;
+            font-size: 0.9rem;
+            color: var(--amber-dim);
+            font-family: 'Courier Prime', monospace;
+            z-index: 100;
+        }
+        
+        .timecode span {
+            color: var(--red);
+            animation: pulse 1s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+        
+        /* RESPONSIVO */
+        @media (max-width: 968px) {
+            .cassette-menu {
+                grid-template-columns: 1fr;
+            }
+            
+            .document-body {
+                column-count: 1;
+            }
+            
+            .vhs-grid.complexo,
+            .vhs-grid.kv31,
+            .vhs-grid.bacteria,
+            .vhs-grid.safezone {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .main-menu,
+            .content-section {
+                padding: 20px;
+            }
+        }
+        
+        @media (max-width: 600px) {
+            .vhs-grid.complexo,
+            .vhs-grid.kv31,
+            .vhs-grid.bacteria,
+            .vhs-grid.safezone {
+                grid-template-columns: 1fr;
+            }
+            
+            .header-title {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body class="flicker">
+    <div class="noise"></div>
+    
+    <!-- TELA DE BOOT -->
+    <div class="boot-screen" id="bootScreen">
+        <div class="boot-text" style="animation-delay: 0.5s">[SISTEMA KV-31]</div>
+        <div class="boot-text" style="animation-delay: 1s">Inicializando...</div>
+        <div class="boot-text" style="animation-delay: 1.5s">Carregando arquivos...</div>
+        <div class="boot-text" style="animation-delay: 2s; color: var(--amber-dim)">4 documentos encontrados</div>
+        <div class="boot-text glitch" style="animation-delay: 2.5s; margin-top: 30px;">KV-31</div>
+        <button class="boot-button" id="startBtn" onclick="startSystem()">[CLIQUE PARA ACESSAR]</button>
+    </div>
+    
+    <!-- MENU PRINCIPAL -->
+    <div class="main-menu" id="mainMenu">
+        <div class="header">
+            <div>
+                <div class="header-title">ARQUIVO KV-31</div>
+                <div style="color: var(--amber-dim); font-size: 0.9rem; margin-top: 5px;">Sistema de Documentação Interna</div>
+            </div>
+            <div class="header-meta">
+                <div>CLASSIFICAÇÃO: zoinha
+                </div>
+                <div id="currentDate"></div>
+            </div>
+        </div>
+        
+        <div class="cassette-menu">
+            <div class="cassette" onclick="loadSection('roteiro')">
+                <div class="cassette-label">FITA 01</div>
+                <div class="cassette-title">ROTEIRO</div>
+                <div class="cassette-desc">Origem do projeto, Ethan Cooper, ativação do sistema e descoberta do Complexo</div>
+                <div class="cassette-number">01</div>
+            </div>
+            
+            <div class="cassette" onclick="loadSection('complexo')">
+                <div class="cassette-label">FITA 02</div>
+                <div class="cassette-title">O COMPLEXO</div>
+                <div class="cassette-desc">Propriedades do ambiente, anomalias temporais, null zones e estrutura</div>
+                <div class="cassette-number">02</div>
+            </div>
+            
+            <div class="cassette" onclick="loadSection('kv31')">
+                <div class="cassette-label">FITA 03</div>
+                <div class="cassette-title">KV-31</div>
+                <div class="cassette-desc">Especificações técnicas, threshold, noclip e instabilidade estrutural</div>
+                <div class="cassette-number">03</div>
+            </div>
+            
+            <div class="cassette" onclick="loadSection('bacteria')">
+                <div class="cassette-label">FITA 04</div>
+                <div class="cassette-title">AGENTE BIOLÓGICO</div>
+                <div class="cassette-desc">Variação do hay bacillus, manifestações e entidades</div>
+                <div class="cassette-number">04</div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- SEÇÃO ROTEIRO -->
+    <div class="content-section" id="section-roteiro">
+        <div class="top-bar">
+            <button class="back-button" onclick="backToMenu()">← RETORNAR AO ARQUIVO</button>
+            <div class="section-indicator">FITA 01 // ROTEIRO</div>
+        </div>
+        
+        <div class="document-header">
+            <div class="doc-title">Roteiro</div>
+            <div style="color: var(--amber-dim); font-size: 1rem;">Histórico de Eventos KV-31</div>
+            <div class="doc-classification">NÍVEL 4: RESTRITO</div>
+        </div>
+        
+        <div class="document-body">
+            <p>Tudo começa com o Ethan Cooper, que originalmente era pesquisador do Site-02. Com o tempo, ele foi transferido para o Site-██, onde continuou sua carreira até atingir o cargo de Vice-Diretor. Foi durante esse período que ele recebeu um e-mail completamente fora do padrão. Não tinha explicação, não tinha remetente identificável, só um monte de arquivos anexados. Entre esses arquivos tinham documentos técnicos, diagramas, sketches, registros incompletos e uma gravação que mostrava um lugar estranho, cheio de salas amarelas, corredores repetitivos e iluminação constante.</p>
+
+            <p>Ao longo de meses, ele foi analisando tudo aquilo. Organizou os arquivos, juntou o que fazia sentido, preencheu partes faltando e conseguiu reconstruir uma versão funcional do projeto que aparecia nos documentos. Esse projeto era o KV-31.</p>
+
+            <p>Depois de terminar essa reconstrução, ele decide levar isso pra frente de verdade. Em vez de permanecer no site onde estava, ele retorna ao Site-02 com a intenção de apresentar o projeto. A chegada dele é basicamente o início do evento. Ele explica o que tem em mãos, entrega os arquivos e deixa tudo para análise da supervisão. A partir daí, o material sobe pra administração e depois pro conselho.</p>
+
+            <p>O projeto acaba sendo aprovado, principalmente pelo potencial que ele apresenta. A ideia de acesso a um ambiente separado da realidade normal, com escala praticamente ilimitada, pesa muito nessa decisão. Depois disso, o Ethan recebe o cargo de Secretário Científico dentro do Site-02. Ele não vai ficar fazendo teste direto, mas passa a observar os cientistas, organizar o projeto e planejar como a máquina vai ser construída.</p>
+
+            <p>Com isso, ele começa a montar a equipe. Seleciona cientistas de diferentes áreas e junta engenheiros pra parte prática. Esse grupo passa a ser conhecido como KV-31 Team. A construção da máquina não acontece rápido. É um processo longo, que envolve montar os emissores, organizar a estrutura, garantir energia suficiente e manter tudo estável.</p>
+
+            <p>O evento vai se desenvolvendo nessa fase de preparação e construção até chegar no ponto principal: a ativação do KV-31.</p>
+
+            <p>No momento em que a máquina liga, em questão de segundos, começam a acontecer terremotos ao redor do mundo inteiro. Lugares como Los Angeles, Tóquio, Istambul e São Paulo registram tremores ao mesmo tempo, com intensidades diferentes. Em algumas dessas regiões existem danos e até mortes, nada absurdo globalmente, mas o suficiente pra mostrar que algo grande aconteceu.</p>
+
+            <p>No Site-02 também rola um tremor, mas bem leve, de poucos segundos, sem causar dano estrutural nem nada sério. Isso permite que a operação continue normalmente.</p>
+
+            <p>Depois disso, a conexão é estabelecida. O KV-31 cria o primeiro ponto de acesso estável pro ambiente visto nos arquivos. Esse ambiente passa a ser chamado de Complexo.</p>
+
+            <p>As primeiras entradas são feitas com cautela. Equipes usando hazmat entram só pra analisar o ambiente, ver se é seguro, entender como funciona. Ninguém sai explorando tudo de uma vez. No começo, eles ficam próximos da entrada, estudando o lugar.</p>
+
+            <p>Com o tempo, conforme vão ganhando mais confiança, começam a expandir a exploração. Depois de alguns dias, decidem montar uma estrutura dentro do próprio Complexo, bem perto da entrada. Essa área funciona como sala de observação e base de apoio, onde eles conseguem organizar as equipes e monitorar melhor o que tá acontecendo.</p>
+
+            <p>Mesmo com o potencial do lugar, ninguém sai usando o Complexo pra conter SCP, armazenar coisa ou fazer teste absurdo logo de cara. O lugar é totalmente desconhecido. A prioridade continua sendo entender como ele funciona. Isso também serve como limite pra não transformar o Complexo numa solução perfeita pra tudo.</p>
+
+            <p>O foco do evento passa a ser exploração, pesquisa e descoberta. Eles vão estudando a estrutura, analisando o comportamento do ambiente, investigando o agente biológico presente ali e tentando entender as regras daquele lugar.</p>
+
+            <p>Com o tempo, começam a aparecer comportamentos que não estavam presentes nas análises iniciais. Em determinadas regiões do Complexo, funcionários podem desaparecer sem qualquer indicação de deslocamento físico. Não há transição visível, nem interferência direta no ambiente. O desaparecimento ocorre de forma imediata.</p>
+
+            <p>Em alguns casos, esses mesmos indivíduos retornam após um período significativo do ponto de vista externo. Para a equipe, o intervalo pode ser de horas, dias ou mais. No entanto, os relatos desses indivíduos indicam que, para eles, apenas um curto período se passou. Essa diferença confirma a ocorrência de deslocamento temporal interno ao Complexo. Esses eventos não estão relacionados ao processo de entrada e ocorrem exclusivamente em regiões internas.</p>
+
+            <p>Além disso, foram registrados casos raros de presença de civis dentro do Complexo. Esses indivíduos não possuem qualquer ligação com o projeto ou com a instalação. Geralmente são encontrados desorientados, com sinais de desgaste físico ou instabilidade psicológica. Os relatos variam, mas em sua maioria indicam permanência prolongada no ambiente antes do encontro com as equipes.</p>
+
+            <p>Essas ocorrências reforçam a existência de pontos de entrada não controlados, independentes do acesso gerado pelo KV-31. A frequência desses eventos é baixa, mas suficiente para ser considerada relevante dentro do contexto do projeto.</p>
+
+            <p>O ambiente continua sendo tratado como desconhecido. Não há tentativa imediata de utilizar o Complexo para armazenamento, contenção ou execução de testes de alto risco. A prioridade permanece na análise estrutural, no entendimento do comportamento do espaço e na investigação do agente biológico presente no local.</p>
+
+            <p>As atividades seguem de forma contínua, com expansão gradual das áreas exploradas, registro de anomalias internas e coleta de dados. O desenvolvimento do projeto não possui um ponto final definido, sendo ajustado conforme novas informações são obtidas durante a exploração.</p>
+        </div>
+        
+        <div class="vhs-gallery">
+            <div class="vhs-label">IMAGENS DE REFERÊNCIA</div>
+            <div class="vhs-grid safezone">
+                <div class="vhs-item" onclick="openLightbox('ThresholdOutpost1.jpg')">
+                    <img src="ThresholdOutpost1.jpg" alt="" onerror="this.style.display='none'">
+                    <div class="vhs-overlay">IMG_01</div>
+                </div>
+                <div class="vhs-item" onclick="openLightbox('ThresholdOutpost2.jpg')">
+                    <img src="ThresholdOutpost2.jpg" alt="" onerror="this.style.display='none'">
+                    <div class="vhs-overlay">IMG_02</div>
+                </div>
+                <div class="vhs-item" onclick="openLightbox('ThresholdOutpost3.jpg')">
+                    <img src="ThresholdOutpost3.jpg" alt="" onerror="this.style.display='none'">
+                    <div class="vhs-overlay">IMG_03</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- SEÇÃO O COMPLEXO -->
+    <div class="content-section" id="section-complexo">
+        <div class="top-bar">
+            <button class="back-button" onclick="backToMenu()">← RETORNAR AO ARQUIVO</button>
+            <div class="section-indicator">FITA 02 // O COMPLEXO</div>
+        </div>
+        
+        <div class="document-header">
+            <div class="doc-title">O Complexo</div>
+            <div style="color: var(--amber-dim); font-size: 1rem;">Análise do Ambiente Anômalo</div>
+            <div class="doc-classification">NÍVEL 4: RESTRITO</div>
+        </div>
+        
+        <div class="document-body">
+            <p>O Complexo é um ambiente que surgiu a partir de uma distorção nas propriedades do espaço causada por um alinhamento anormal de energia. Esse alinhamento não existia previamente, sendo gerado no momento da ativação do sistema KV-31. Esse alinhamento não cria um portal no sentido comum, mas força o espaço a se reorganizar em um ponto específico, formando uma região separada da realidade, porém ainda conectada a ela. Essa conexão corresponde à primeira falha de continuidade do espaço, estabelecendo o primeiro contato com a realidade.</p>
+
+            <p>Antes dessa conexão acontecer, não existe nada ali. Não há matéria, não há estrutura, não há forma. É literalmente um vazio. Não havia qualquer ambiente ou estado pré-existente, apenas ausência total de forma. Quando a conexão é estabelecida, esse vazio começa a ganhar forma utilizando referências da realidade. A formação ocorre porque o espaço passa a copiar informações da realidade conectada. Ele não cria coisas novas por conta própria, ele copia. O problema é que ele não entende o que está copiando, então tudo sai incompleto, deslocado ou sem função.</p>
+
+            <p>O resultado é um ambiente extremamente grande, formado por salas e corredores conectados, que se repetem com pequenas variações. Esse tipo de estrutura é consistente com a ideia do Complexo ser um espaço enorme e contínuo, composto por ambientes internos sem identidade própria.</p>
+
+            <p>A aparência predominante do Complexo é baseada em interiores simples. Paredes amareladas, carpete contínuo cobrindo o chão inteiro e tetos feitos de placas modulares. As luzes são fluorescentes e ficam embutidas nessas placas, criando uma iluminação artificial constante.</p>
+
+            <p>Os corredores não seguem lógica arquitetônica real. Eles se conectam de forma irregular, criando um labirinto que parece organizado à primeira vista, mas não é. Algumas salas são abertas, outras são apertadas, e muitas vezes não existe uma razão clara para a disposição das estruturas. Colunas aparecem no meio de áreas abertas sem função estrutural aparente, apenas ocupando espaço.</p>
+
+            <p>Acima das placas do teto existem componentes elétricos comuns, incluindo fiação e suportes metálicos, porém essa rede não leva a nenhuma fonte identificável. Não há geradores, não há conexão externa e não existe ponto de origem acessível. Mesmo assim, a iluminação permanece ativa de forma contínua, com pequenas variações naturais como cintilação leve, atraso ao acender ou mudanças sutis na intensidade. Existem diversos andares com a mesma estrutura tanto acima quanto abaixo, mantendo exatamente o mesmo padrão visual, sem indicação clara de início ou fim.</p>
+
+            <p>O som das luzes é constante e se espalha por todo o ambiente. O zumbido é gerado diretamente pelas luzes fluorescentes. Esse zumbido se distribui por todo o espaço devido à repetição contínua da iluminação ao longo do Complexo, variando de intensidade conforme a região. Em locais mais fechados ele se torna mais presente, enquanto em áreas maiores ele se dilui, mas nunca desaparece completamente.</p>
+
+            <p>O Complexo não possui qualquer tipo de abertura para o exterior. Não existem janelas, não existe céu e não há referência externa de tempo. A iluminação não muda e o ambiente não apresenta ciclos naturais. A sensação é sempre a mesma, independentemente do quanto se percorre.</p>
+
+            <p>O ar presente no Complexo não é seguro para respiração humana prolongada. Ele contém partículas microscópicas associadas a uma variação anômala do hay bacillus, que no ambiente do Complexo apresenta comportamento híbrido, com características bacterianas e fúngicas. Essas partículas permanecem suspensas no ar e também se acumulam em superfícies, principalmente em áreas úmidas como o carpete.</p>
+
+            <p>A exposição inicial não causa efeitos imediatos, mas a inalação contínua leva ao acúmulo desse material no sistema respiratório. Com o tempo, isso causa irritação, dificuldade para respirar e comprometimento progressivo da função pulmonar. Em áreas mais afetadas, é possível observar sinais dessa contaminação nas superfícies, como manchas escuras ou presença de material orgânico aderido ao ambiente.</p>
+
+            <p>Devido a isso, a permanência dentro do Complexo sem proteção adequada não é viável por longos períodos.</p>
+
+            <p>A estrutura do Complexo não mantém continuidade absoluta com o espaço e com o tempo. Em certas regiões, essa continuidade falha, fazendo com que o ambiente deixe de permanecer sincronizado com o restante da estrutura. Essas falhas correspondem a instabilidades internas do Complexo, não relacionadas ao processo de entrada.</p>
+
+            <p>Essas falhas ocorrem principalmente em pontos onde a geometria do espaço apresenta irregularidades, como passagens estreitas, aberturas incomuns ou áreas que parecem levar a outro setor. Ao atravessar esses pontos, o indivíduo pode continuar caminhando normalmente, sem perceber qualquer mudança imediata. Nesses pontos, podem ocorrer falhas internas que afetam diretamente a continuidade temporal local.</p>
+
+            <p>O ambiente ao redor permanece igual, mantendo o mesmo padrão de salas, corredores e iluminação. No entanto, ele já não está mais no mesmo estado do Complexo que estava antes. O indivíduo não está mais no mesmo ponto temporal do Complexo, apesar do ambiente permanecer visualmente idêntico. A conexão com o ponto de origem deixa de existir, mesmo que fisicamente o caminho ainda pareça o mesmo.</p>
+
+            <p>Para quem permanece do outro lado, não há transição visível. O indivíduo simplesmente deixa de estar presente. Não há deslocamento físico, não há som, não há sinal claro do momento em que isso acontece. O desaparecimento ocorre devido ao deslocamento temporal instantâneo dentro do Complexo.</p>
+
+            <p>Em alguns casos, ainda é possível ouvir ou tentar se comunicar com o outro lado por um curto período, mas de forma inconsistente. As respostas podem não chegar, chegar atrasadas ou simplesmente não existir, indicando que os dois lados já não compartilham o mesmo estado do ambiente. Resultado da diferença temporal gerada após o evento.</p>
+
+            <p>Após essa separação, o indivíduo continua dentro do Complexo, mas em um ponto que não corresponde mais à mesma sequência de eventos do local original. Isso pode resultar em diferenças significativas de tempo em relação ao ponto de origem, sem que haja percepção da passagem desse intervalo. Essas diferenças não ocorrem por mudança do ambiente, mas porque o indivíduo é deslocado para outro ponto temporal dentro do Complexo.</p>
+
+            <p>Retornar pelo mesmo caminho não garante reconexão, já que o ponto atravessado não leva mais ao mesmo estado anterior.</p>
+
+            <p>A comunicação com o exterior é possível, mas se torna progressivamente instável conforme a distância da área de entrada aumenta. Dispositivos de rádio funcionam inicialmente, mas começam a apresentar falhas, cortes e distorções conforme o sinal se enfraquece.</p>
+
+            <p>Em níveis mais profundos, começam a surgir interferências que não correspondem a nenhuma fonte conhecida. Esses sinais podem se manifestar como fragmentos de voz, transmissões incompletas ou ruídos estruturados que lembram comunicação, mas não podem ser identificados ou rastreados. Em alguns casos, essas transmissões parecem imitar padrões reais, mas apresentam falhas, repetições ou trechos desconexos. Interferências associadas à instabilidade estrutural do ambiente.</p>
+
+            <p>O tamanho total do Complexo não pode ser determinado com precisão. A extensão observada ultrapassa qualquer limite explorado até o momento, e a repetição estrutural dificulta a criação de mapas confiáveis. A ausência de pontos únicos faz com que diferentes áreas pareçam iguais, mesmo quando não são, o que compromete a navegação e a orientação.</p>
+
+            <p>A estética do Complexo se baseia em elementos familiares, mas aplicados de forma incorreta. Tudo parece reconhecível à primeira vista, mas ao observar com mais atenção, a ausência de função, lógica ou propósito se torna evidente. O ambiente não apresenta sinais claros de uso, abandono ou construção tradicional. Ele simplesmente existe, como uma tentativa incompleta de reproduzir algo que deveria fazer sentido, mas não faz.</p>
+
+            <p>Null Zone é uma região onde ocorre falha na continuidade do espaço, permitindo a transição direta entre a realidade e o Complexo. Nessas regiões, o indivíduo atravessa superfícies físicas, como pisos ou paredes, sem resistência ou transição visível, sendo esse o principal método de entrada no Complexo. Essas zonas surgem após a criação da conexão inicial e podem aparecer de forma instável em qualquer ponto da realidade.</p>
+        </div>
+        
+        <div class="vhs-gallery">
+            <div class="vhs-label">IMAGENS DE REFERÊNCIA</div>
+            <div class="vhs-grid complexo">
+                <div class="vhs-item" onclick="openLightbox('Backrooms 1.jpg')">
+                    <img src="Backrooms 1.jpg" alt="" onerror="this.style.display='none'">
+                    <div class="vhs-overlay">IMG_01</div>
+                </div>
+                <div class="vhs-item" onclick="openLightbox('Backrooms 2.jpg')">
+                    <img src="Backrooms 2.jpg" alt="" onerror="this.style.display='none'">
+                    <div class="vhs-overlay">IMG_02</div>
+                </div>
+                <div class="vhs-item" onclick="openLightbox('Backrooms 3.jpg')">
+                    <img src="Backrooms 3.jpg" alt="" onerror="this.style.display='none'">
+                    <div class="vhs-overlay">IMG_03</div>
+                </div>
+                <div class="vhs-item" onclick="openLightbox('Backrooms 4.jpg')">
+                    <img src="Backrooms 4.jpg" alt="" onerror="this.style.display='none'">
+                    <div class="vhs-overlay">IMG_04</div>
+                </div>
+                <div class="vhs-item" onclick="openLightbox('Backrooms 5.jpg')">
+                    <img src="Backrooms 5.jpg" alt="" onerror="this.style.display='none'">
+                    <div class="vhs-overlay">IMG_05</div>
+                </div>
+                <div class="vhs-item" onclick="openLightbox('Backrooms 6.jpeg')">
+                    <img src="Backrooms 6.jpeg" alt="" onerror="this.style.display='none'">
+                    <div class="vhs-overlay">IMG_06</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- SEÇÃO KV31 -->
+    <div class="content-section" id="section-kv31">
+        <div class="top-bar">
+            <button class="back-button" onclick="backToMenu()">← RETORNAR AO ARQUIVO</button>
+            <div class="section-indicator">FITA 03 // KV-31</div>
+        </div>
+        
+        <div class="document-header">
+            <div class="doc-title">KV-31</div>
+            <div style="color: var(--amber-dim); font-size: 1rem;">Especificações Técnicas do Sistema</div>
+            <div class="doc-classification">NÍVEL 5: ULTRA-SECRETO</div>
+        </div>
+        
+        <div class="document-body">
+            <p>O KV-31 é um sistema baseado na manipulação de campos eletromagnéticos, sendo campos eletromagnéticos regiões do espaço onde forças elétricas e magnéticas atuam simultaneamente sobre partículas e energia. No contexto do sistema, esses campos não são utilizados apenas para influenciar matéria, mas para alterar o comportamento da própria continuidade do espaço.</p>
+
+            <p>A continuidade do espaço, que normalmente significa que todas as regiões da realidade estão conectadas de forma estável e previsível, passa a ser localmente comprometida quando submetida a níveis extremos de densidade energética. Essa densidade energética corresponde à quantidade de energia concentrada em um determinado volume, e no KV-31 ela é elevada a um ponto onde o espaço deixa de manter sua estrutura uniforme.</p>
+
+            <p>Essa alteração não cria uma abertura tradicional. Em vez disso, força o espaço a entrar em um estado de instabilidade controlada, onde ele pode assumir simultaneamente propriedades de dois estados distintos. Esse tipo de comportamento é o que permite a formação de uma interface funcional entre realidades.</p>
+
+            <p>Essa interface é chamada de threshold, sendo threshold uma região onde duas configurações espaciais passam a compartilhar continuidade local. Esse conceito está diretamente ligado ao que é definido como null zone, que são pontos onde ocorre falha na continuidade do espaço.</p>
+
+            <p>Antes da ativação do sistema, esses dois estados existiam de forma completamente separada, sem qualquer tipo de contato ou sobreposição. A diferença fundamental é que o KV-31 não apenas estabiliza esse fenômeno, mas é o responsável por iniciar a conexão entre essas duas realidades, tornando possível a existência de null zones.</p>
+
+            <p>Formação do Threshold como Null Zone estabilizada</p>
+
+            <p>O threshold gerado pelo KV-31 pode ser entendido como a primeira null zone estável já formada. Uma null zone é uma região onde ocorre falha na continuidade entre dois estados do espaço, permitindo que matéria atravesse de um para o outro sem transição física convencional.</p>
+
+            <p>Antes da ativação do KV-31, não havia formação espontânea dessas regiões. As duas realidades permaneciam isoladas, sem qualquer tipo de interferência entre si.</p>
+
+            <p>O sistema altera esse estado ao forçar a criação de uma região de instabilidade e impedir que ela colapse. Isso resulta na primeira conexão direta entre os dois estados, estabelecendo um ponto fixo onde a continuidade deixa de ser exclusiva de uma única realidade.</p>
+
+            <p>Esse processo transforma um espaço completamente separado em um sistema conectado, ainda que de forma localizada.</p>
+
+            <p>A estabilização ocorre porque o sistema mantém a energia e o alinhamento necessários para impedir o colapso da região, algo que naturalmente não ocorreria sem interferência externa.</p>
+
+            <p>Consequência estrutural direta: propagação de instabilidade</p>
+
+            <p>O principal problema do KV-31 não está na criação do threshold, mas nas consequências desse processo.</p>
+
+            <p>Ao estabelecer a primeira conexão entre os dois estados, o sistema altera permanentemente o equilíbrio estrutural entre eles. O que antes era completamente separado passa a estar ligado por um ponto fixo.</p>
+
+            <p>Essa conexão não permanece isolada.</p>
+
+            <p>A presença contínua dessa distorção gera instabilidade ao redor do ponto de conexão. O espaço, que antes era completamente estável em relação a essa separação, passa a apresentar pequenas falhas em sua continuidade.</p>
+
+            <p>Essas falhas não são fortes o suficiente para formar um threshold estável, mas são suficientes para gerar novas null zones.</p>
+
+            <p>Diferente da original, essas novas zonas não são controladas nem estáveis.</p>
+
+            <p>Elas surgem de forma espontânea, em qualquer superfície ou estrutura, sem padrão definido.</p>
+
+            <p>Isso representa uma mudança fundamental no comportamento da realidade após a ativação do sistema.</p>
+
+            <p>Noclip como efeito secundário da instabilidade</p>
+
+            <p>O noclip é o resultado direto dessas null zones instáveis. O termo descreve o momento em que um objeto ou indivíduo atravessa uma região onde a continuidade do espaço falha, entrando no Complexo sem transição visível.</p>
+
+            <p>Esse processo não envolve movimento físico tradicional. Ele ocorre porque o ponto onde o indivíduo está deixa de pertencer exclusivamente à realidade original e passa a compartilhar continuidade com o Complexo.</p>
+
+            <p>Antes da criação do threshold, esse tipo de evento não ocorria, pois não existia qualquer ponto de conexão entre os dois estados.</p>
+
+            <p>Após a ativação do sistema, essas falhas passam a existir fora do ponto principal, permitindo que transições ocorram de forma aleatória.</p>
+
+            <p>Essas áreas podem assumir a forma de paredes, pisos ou qualquer superfície sólida, já que não dependem de estrutura específica, mas sim da condição local do espaço.</p>
+
+            <p>Consequência populacional e ocorrência de civis</p>
+
+            <p>A existência dessas null zones espontâneas implica diretamente na possibilidade de entrada não controlada de indivíduos no Complexo.</p>
+
+            <p>Como essas zonas podem surgir em qualquer lugar e desaparecer rapidamente, não há forma prática de monitorar ou prever sua ocorrência. Isso resulta em eventos onde pessoas comuns acabam sendo expostas ao fenômeno e atravessando para o Complexo sem qualquer preparação.</p>
+
+            <p>Antes da ativação do KV-31, esse tipo de ocorrência não era possível, devido à ausência completa de conexão entre os dois estados.</p>
+
+            <p>Com a existência contínua do threshold, a frequência desses eventos aumenta ao longo do tempo, ainda que de forma extremamente rara em escala global.</p>
+
+            <p>A maioria desses indivíduos não retorna.</p>
+
+            <p>Interferência temporal e distorção de eventos</p>
+
+            <p>Além da transição espacial, o Complexo apresenta comportamento anômalo relacionado ao tempo em regiões internas específicas, não diretamente nas null zones.</p>
+
+            <p>O tempo, entendido como a progressão linear de eventos, não se mantém consistente dentro dessas regiões. Em alguns casos, sinais sonoros ou transmissões podem atravessar essas zonas de forma desordenada, resultando na recepção de informações fora de sequência temporal.</p>
+
+            <p>Isso ocorre porque a conexão estabelecida não envolve apenas espaço, mas também a estrutura temporal associada a cada estado.</p>
+
+            <p>Como resultado, indivíduos não sofrem deslocamento temporal ao atravessar null zones. O deslocamento temporal ocorre exclusivamente em regiões internas instáveis do Complexo. Nesses casos, o indivíduo é deslocado diretamente para outro ponto na linha do tempo do Complexo, sem travessia física.</p>
+
+            <p>Esse comportamento surge como consequência direta da criação da conexão entre os dois estados.</p>
+
+            <p>Limite físico e crescimento do problema</p>
+
+            <p>O KV-31 depende de energia contínua para manter o threshold estável. Quanto maior a energia aplicada, maior a distorção gerada.</p>
+
+            <p>Isso implica que o aumento da capacidade do sistema amplia também o nível de instabilidade gerado ao redor do ponto de conexão.</p>
+
+            <p>Essa instabilidade não se mantém confinada, resultando na formação de novas null zones de forma proporcional ao nível de energia aplicado.</p>
+
+            <p>Esse efeito não escala de forma linear. Pequenos aumentos na energia podem resultar em grandes variações na quantidade de falhas geradas.</p>
+
+            <p>Isso torna o sistema progressivamente mais perigoso quanto mais eficiente ele se torna.</p>
+        </div>
+        
+        <div class="vhs-gallery">
+            <div class="vhs-label">IMAGENS DE REFERÊNCIA</div>
+            <div class="vhs-grid kv31">
+                <div class="vhs-item" onclick="openLightbox('Kv31 1.jpg')">
+                    <img src="Kv31 1.jpg" alt="" onerror="this.style.display='none'">
+                    <div class="vhs-overlay">IMG_01</div>
+                </div>
+                <div class="vhs-item" onclick="openLightbox('Kv31 2.jpg')">
+                    <img src="Kv31 2.jpg" alt="" onerror="this.style.display='none'">
+                    <div class="vhs-overlay">IMG_02</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- SEÇÃO BACTERIA -->
+    <div class="content-section" id="section-bacteria">
+        <div class="top-bar">
+            <button class="back-button" onclick="backToMenu()">← RETORNAR AO ARQUIVO</button>
+            <div class="section-indicator">FITA 04 // AGENTE BIOLÓGICO</div>
+        </div>
+        
+        <div class="document-header">
+            <div class="doc-title">Agente Biológico</div>
+            <div style="color: var(--amber-dim); font-size: 1rem;">Análise da Variação do Hay Bacillus</div>
+            <div class="doc-classification">NÍVEL 4: RESTRITO - BIOHAZARD</div>
+        </div>
+        
+        <div class="document-body">
+            <p>O Complexo não possui um ecossistema natural. Não existem plantas, animais ou qualquer forma de vida convencional, porém há a presença constante de um agente biológico distribuído por todo o ambiente, identificado como uma variação anômala do hay bacillus. Essa bactéria, que em condições normais não representa risco significativo, apresenta no Complexo um comportamento completamente alterado, assumindo características híbridas que não correspondem a nenhum padrão biológico conhecido.</p>
+
+            <p>Essa variação não se manifesta de forma única. Ela está presente tanto como partículas microscópicas suspensas no ar quanto como formações visíveis aderidas a superfícies. Em paredes, carpetes e áreas com maior acúmulo de umidade, pode ser observada como uma substância escura semelhante a mofo, distribuída de maneira irregular e sem padrão de crescimento previsível. Diferente de um fungo comum, sua expansão não depende exclusivamente de fatores ambientais como temperatura ou umidade, estando diretamente ligada ao próprio estado do Complexo.</p>
+
+            <p>A presença desse organismo não indica apenas contaminação do ambiente, mas sim integração com ele. Sua distribuição acompanha a própria estrutura do Complexo, surgindo em áreas onde o espaço se mantém estável e também em regiões onde ocorrem irregularidades, como se estivesse associado ao processo que sustenta o ambiente.</p>
+
+            <p>A principal forma de exposição ocorre através da inalação. Partículas microscópicas permanecem suspensas no ar em praticamente todas as áreas, sendo absorvidas pelo organismo ao longo do tempo. A exposição inicial não apresenta efeitos imediatos, porém o acúmulo progressivo dessas partículas no sistema respiratório resulta em irritação, dificuldade para respirar e comprometimento gradual da função pulmonar. Esse processo não ocorre de forma agressiva ou instantânea, mas torna a permanência prolongada inviável sem proteção adequada.</p>
+
+            <p>Em casos onde indivíduos permanecem no Complexo até a morte, o processo não segue padrões biológicos convencionais. Corpos não apresentam decomposição uniforme. Em vez disso, passam por uma degradação irregular, onde determinadas regiões permanecem preservadas enquanto outras são gradualmente tomadas por formações da variação do hay bacillus presente no ambiente.</p>
+
+            <p>Essa ocupação ocorre de forma desigual, aderindo a tecidos, preenchendo espaços internos e se acumulando em áreas específicas sem seguir uma lógica anatômica. Partes do corpo permanecem reconhecíveis enquanto outras perdem definição, resultando em uma estrutura incompleta que mantém apenas uma continuidade física parcial.</p>
+
+            <p>Com o tempo, essa configuração se torna instável. Regiões da estrutura se reorganizam, cedem ou se acumulam de maneira irregular, sem atingir um estado final definido, permanecendo em uma condição intermediária entre preservação e degradação.</p>
+
+            <p>As chamadas entidades observadas dentro do Complexo não devem ser tratadas como organismos independentes. Elas são manifestações desse mesmo sistema biológico integrado ao ambiente. Sua composição envolve colônias densas dessa variação do hay bacillus combinadas com matéria orgânica residual e, em alguns casos, elementos do próprio ambiente, formando estruturas humanoides instáveis.</p>
+
+            <p>Essas formas apresentam proporções inconsistentes, movimentação irregular e comportamento que não corresponde a padrões biológicos normais. Seus movimentos podem parecer rígidos ou mecânicos, como se fossem sustentados pela própria estrutura que as compõe, sem um sistema funcional completo.</p>
+
+            <p>Um comportamento recorrente dessas estruturas é a reprodução de sons humanos. Essas reproduções não são precisas, mas seguem padrões reconhecíveis, como pedidos de ajuda, gritos ou fragmentos de fala. A reprodução ocorre com base em padrões previamente expostos ao ambiente, sendo repetida de forma incompleta ou distorcida.</p>
+
+            <p>Esse comportamento acompanha o funcionamento geral do Complexo. O ambiente replica estruturas físicas utilizando referências da realidade, e esse sistema biológico replica padrões de vida de forma igualmente incompleta. A forma resultante não evolui nem se estabiliza, permanecendo em um estado contínuo de reorganização.</p>
+
+            <p>A relação entre esse organismo e o ambiente indica que ele não surgiu de forma independente. Sua presença está diretamente associada ao modo como o Complexo mantém sua própria estrutura, funcionando como uma extensão do processo pelo qual o espaço se sustenta.</p>
+
+            <p>A presença desse sistema biológico demonstra que o Complexo não apenas replica estrutura física, mas também aspectos mais complexos da realidade, utilizando referências incompletas que resultam em formas instáveis e sem função definida.</p>
+        </div>
+        
+        <div class="vhs-gallery">
+            <div class="vhs-label">IMAGENS DE REFERÊNCIA</div>
+            <div class="vhs-grid bacteria">
+                <div class="vhs-item" onclick="openLightbox('Lifeform 1.jpg')">
+                    <img src="Lifeform 1.jpg" alt="" onerror="this.style.display='none'">
+                    <div class="vhs-overlay">IMG_01</div>
+                </div>
+                <div class="vhs-item" onclick="openLightbox('Lifeform 2.jpg')">
+                    <img src="Lifeform 2.jpg" alt="" onerror="this.style.display='none'">
+                    <div class="vhs-overlay">IMG_02</div>
+                </div>
+                <div class="vhs-item" onclick="openLightbox('Lifeform 3.jpg')">
+                    <img src="Lifeform 3.jpg" alt="" onerror="this.style.display='none'">
+                    <div class="vhs-overlay">IMG_03</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- LIGHTBOX -->
+    <div class="lightbox" id="lightbox" onclick="closeLightbox()">
+        <button class="lightbox-close">✕</button>
+        <img src="" alt="" id="lightbox-img">
+    </div>
+    
+    <!-- AUDIO PANEL -->
+    <div class="audio-panel">
+        <div class="tape-reel" id="tapeReel"></div>
+        <div class="audio-controls">
+            <button class="audio-btn" onclick="toggleAudio()">PLAY/PAUSE</button>
+            <div class="track-info" id="trackInfo">FITA: 01</div>
+        </div>
+        <audio id="audioPlayer" preload="auto" style="display:none;"></audio>
+    </div>
+    
+    <!-- TIMECODE -->
+    <div class="timecode">
+        REC <span>●</span> <span id="timeDisplay">00:00:00</span>
+    </div>
+    
+    <script>
+        // DATA
+        document.getElementById('currentDate').textContent = new Date().toLocaleDateString('pt-BR');
+        
+        // TIMECODE
+        function updateTimecode() {
+            const now = new Date();
+            const time = now.toLocaleTimeString('pt-BR', {hour12: false});
+            document.getElementById('timeDisplay').textContent = time;
+        }
+        setInterval(updateTimecode, 1000);
+        updateTimecode();
+        
+        // BOOT - Função corrigida
+        function startSystem() {
+            const bootScreen = document.getElementById('bootScreen');
+            const mainMenu = document.getElementById('mainMenu');
+            
+            bootScreen.classList.add('hidden');
+            mainMenu.classList.add('active');
+        }
+        
+        // NAVIGATION
+        function loadSection(sectionId) {
+            document.getElementById('mainMenu').classList.remove('active');
+            document.querySelectorAll('.content-section').forEach(s => s.classList.remove('active'));
+            
+            setTimeout(() => {
+                document.getElementById('section-' + sectionId).classList.add('active');
+                window.scrollTo(0, 0);
+            }, 300);
+        }
+        
+        function backToMenu() {
+            document.querySelectorAll('.content-section').forEach(s => s.classList.remove('active'));
+            document.getElementById('mainMenu').classList.add('active');
+            window.scrollTo(0, 0);
+        }
+        
+        // LIGHTBOX
+        function openLightbox(src) {
+            document.getElementById('lightbox-img').src = src;
+            document.getElementById('lightbox').classList.add('active');
+        }
+        
+        function closeLightbox() {
+            document.getElementById('lightbox').classList.remove('active');
+        }
+        
+        // AUDIO SYSTEM
+        const musicFiles = ['musica1.mp3', 'musica2.mp3', 'musica3.mp3'];
+        let currentTrack = 0;
+        let isPlaying = false;
+        const reel = document.getElementById('tapeReel');
+        const audioPlayer = document.getElementById('audioPlayer');
+        
+        function playTrack(index) {
+            audioPlayer.src = musicFiles[index];
+            audioPlayer.play();
+            document.getElementById('trackInfo').textContent = `FITA: ${index + 1}`;
+            reel.classList.add('playing');
+            isPlaying = true;
+        }
+        
+        audioPlayer.addEventListener('ended', () => {
+            currentTrack = (currentTrack + 1) % musicFiles.length;
+            playTrack(currentTrack);
+        });
+        
+        function toggleAudio() {
+            if (isPlaying) {
+                audioPlayer.pause();
+                reel.classList.remove('playing');
+                isPlaying = false;
+            } else {
+                if (audioPlayer.src === '') {
+                    playTrack(currentTrack);
+                } else {
+                    audioPlayer.play();
+                    reel.classList.add('playing');
+                    isPlaying = true;
+                }
+            }
+        }
+        
+        // KEYBOARD
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                if (document.getElementById('lightbox').classList.contains('active')) {
+                    closeLightbox();
+                } else {
+                    backToMenu();
+                }
+            }
+        });
+    </script>
+</body>
+</html>
